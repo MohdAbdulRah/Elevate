@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# SQLite database
+sqlite.db
+
+# Challenge artifacts
+ElevateBox_SWE_Challenge.pdf
+challenge_text.txt

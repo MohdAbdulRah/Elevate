@@ -1,0 +1,52 @@
+# Walkthrough — Controlled Document Approval System
+
+## What Was Built
+
+A full-stack Next.js TypeScript app implementing a **controlled document approval workflow** with:
+- Strict state machine (draft → submitted → approved → published, with reject/archive paths)
+- Server-side role enforcement (author, reviewer, admin, viewer)
+- Transactional audit logging (state change + audit log in one SQLite transaction)
+- Optimistic concurrency control (version column prevents stale overwrites)
+- Glassmorphic dark-themed dashboard UI
+
+## Files Created
+
+| File | Purpose |
+| :--- | :--- |
+| [schema.ts](file:///f:/elevate/src/db/schema.ts) | Drizzle ORM table definitions (users, documents, audit_logs) |
+| [index.ts](file:///f:/elevate/src/db/index.ts) | Database connection |
+| [seed.ts](file:///f:/elevate/src/db/seed.ts) | Seeds 4 users (Alice, Bob, Admin, Viewer) |
+| [actions.ts](file:///f:/elevate/src/app/actions.ts) | All Server Actions with business logic |
+| [page.tsx](file:///f:/elevate/src/app/page.tsx) | Client-side dashboard component |
+| [globals.css](file:///f:/elevate/src/app/globals.css) | Design system stylesheet |
+| [test_rules.ts](file:///f:/elevate/src/db/test_rules.ts) | 9 automated integrity tests |
+| [DESIGN.md](file:///f:/elevate/DESIGN.md) | Design decisions document |
+| [README.md](file:///f:/elevate/README.md) | Setup & usage instructions |
+
+## Automated Test Results
+
+All **9 test cases passed** via `npx tsx src/db/test_rules.ts`:
+
+| # | Test | Result |
+| :--- | :--- | :--- |
+| 1 | Viewer blocked from creating documents | ✅ |
+| 2 | Empty title/body validation | ✅ |
+| 3 | Read isolation (viewer can't see drafts) | ✅ |
+| 4 | Only owner-author can edit drafts | ✅ |
+| 5 | Submitted docs become read-only to author | ✅ |
+| 6 | Reviewer can't approve own doc, reject requires comment | ✅ |
+| 7 | Only approved docs can be published, viewer sees published | ✅ |
+| 8 | Stale version writes rejected (optimistic concurrency) | ✅ |
+| 9 | Only admin can archive, history preserved | ✅ |
+
+## Server Verification
+
+Dev server logs confirmed successful request handling:
+- [createDocument](file:///f:/elevate/src/app/actions.ts#127-176) → 200 (25ms)
+- [getDocuments](file:///f:/elevate/src/app/actions.ts#20-83) → 200 (5ms)  
+- [submitDocument](file:///f:/elevate/src/app/actions.ts#261-327) → 200 (11ms)
+- [getDocumentHistory](file:///f:/elevate/src/app/actions.ts#84-126) → 200 (4ms)
+
+## Build Verification
+
+`npm run build` completed successfully — TypeScript compiled with zero errors, all routes generated as static pages.
